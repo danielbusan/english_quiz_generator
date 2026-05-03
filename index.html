@@ -1,0 +1,119 @@
+
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .app { max-width: 900px; margin: 0 auto; padding: 1.5rem 1rem; font-family: var(--font-sans); }
+  .header { margin-bottom: 1.5rem; }
+  .header h1 { font-size: 20px; font-weight: 500; color: var(--color-text-primary); }
+  .header p { font-size: 13px; color: var(--color-text-secondary); margin-top: 4px; }
+  .panel { background: var(--color-background-primary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-lg); padding: 1.25rem; margin-bottom: 1rem; }
+  .panel-title { font-size: 13px; font-weight: 500; color: var(--color-text-secondary); margin-bottom: 0.75rem; }
+  textarea { width: 100%; min-height: 160px; resize: vertical; font-size: 14px; line-height: 1.7; font-family: var(--font-sans); background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 12px; color: var(--color-text-primary); }
+  textarea:focus { outline: none; border-color: var(--color-border-primary); }
+  textarea::placeholder { color: var(--color-text-tertiary); }
+  .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 8px; }
+  .type-card { border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 12px; cursor: pointer; transition: background 0.15s; }
+  .type-card:hover { background: var(--color-background-secondary); }
+  .type-card.selected { border-color: #378ADD; background: #E6F1FB; }
+  .type-card.selected .type-name { color: #185FA5; }
+  .type-name { font-size: 13px; font-weight: 500; color: var(--color-text-primary); }
+  .type-desc { font-size: 11px; color: var(--color-text-secondary); margin-top: 2px; line-height: 1.5; }
+  .actions { display: flex; gap: 8px; align-items: center; }
+  .btn-generate { background: #185FA5; color: white; border: none; border-radius: var(--border-radius-md); padding: 10px 20px; font-size: 14px; font-weight: 500; cursor: pointer; }
+  .btn-generate:hover { background: #0C447C; }
+  .btn-clear { background: transparent; color: var(--color-text-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 10px 16px; font-size: 13px; cursor: pointer; }
+  .btn-clear:hover { background: var(--color-background-secondary); }
+  .tip { font-size: 12px; color: var(--color-text-tertiary); margin-top: 8px; }
+  .info-box { background: #E6F1FB; border: 0.5px solid #B5D4F4; border-radius: var(--border-radius-md); padding: 12px 14px; font-size: 13px; color: #185FA5; margin-top: 12px; line-height: 1.6; }
+  .error-box { background: #FCEBEB; border: 0.5px solid #F09595; border-radius: var(--border-radius-md); padding: 12px 14px; font-size: 13px; color: #A32D2D; margin-top: 12px; display: none; }
+  .error-box.visible { display: block; }
+</style>
+
+<div class="app">
+  <h2 class="sr-only">수능 및 내신 영어 변형문제 생성기</h2>
+  <div class="header">
+    <h1>영어 변형문제 생성기</h1>
+    <p>지문 입력 → 유형 선택 → 문제 생성 버튼을 누르면 아래 채팅에서 Claude가 바로 문제를 만들어 줍니다</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">지문 입력</div>
+    <textarea id="passage" placeholder="영어 지문을 여기에 붙여넣으세요.
+
+예시: The concept of flow, introduced by psychologist Mihaly Csikszentmihalyi, refers to a state of complete immersion in an activity. When in a flow state, people experience deep enjoyment, creativity, and a total involvement with life..."></textarea>
+    <p class="tip">* 수능 지문, 교과서 본문, 모의고사 지문 모두 가능합니다</p>
+  </div>
+
+  <div class="panel">
+    <div class="panel-title">문제 유형 선택 (복수 선택 가능)</div>
+    <div class="type-grid">
+      <div class="type-card selected" data-type="빈칸 추론"><div class="type-name">빈칸 추론</div><div class="type-desc">핵심 어구를 빈칸으로 처리</div></div>
+      <div class="type-card" data-type="주제·제목"><div class="type-name">주제 · 제목</div><div class="type-desc">글의 주제 또는 제목 찾기</div></div>
+      <div class="type-card" data-type="어법성 판단"><div class="type-name">어법성 판단</div><div class="type-desc">밑줄 친 어법 옳고 그름</div></div>
+      <div class="type-card" data-type="어휘 선택"><div class="type-name">어휘 선택</div><div class="type-desc">문맥상 적절한 어휘 고르기</div></div>
+      <div class="type-card" data-type="순서 배열"><div class="type-name">순서 배열</div><div class="type-desc">문단 순서 올바르게 배열</div></div>
+      <div class="type-card" data-type="문장 삽입"><div class="type-name">문장 삽입</div><div class="type-desc">주어진 문장 위치 파악</div></div>
+      <div class="type-card" data-type="무관한 문장"><div class="type-name">무관한 문장</div><div class="type-desc">글의 흐름과 무관한 문장</div></div>
+      <div class="type-card" data-type="요약문 완성"><div class="type-name">요약문 완성</div><div class="type-desc">글의 내용 요약 빈칸 완성</div></div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn-generate" onclick="generate()">문제 생성하기 ↗</button>
+    <button class="btn-clear" onclick="clearAll()">초기화</button>
+  </div>
+
+  <div class="error-box" id="error-box"></div>
+
+  <div class="info-box">
+    버튼을 누르면 아래 채팅창에 요청이 전달되고, Claude가 선택한 유형의 변형문제를 바로 생성합니다.
+  </div>
+</div>
+
+<script>
+document.querySelectorAll('.type-card').forEach(card => {
+  card.addEventListener('click', () => card.classList.toggle('selected'));
+});
+
+function getSelectedTypes() {
+  return [...document.querySelectorAll('.type-card.selected')].map(c => c.dataset.type);
+}
+
+function clearAll() {
+  document.getElementById('passage').value = '';
+  document.getElementById('error-box').classList.remove('visible');
+  document.querySelectorAll('.type-card').forEach(c => c.classList.remove('selected'));
+  document.querySelector('[data-type="빈칸 추론"]').classList.add('selected');
+}
+
+function generate() {
+  const passage = document.getElementById('passage').value.trim();
+  const types = getSelectedTypes();
+  const errBox = document.getElementById('error-box');
+  errBox.classList.remove('visible');
+
+  if (!passage) {
+    errBox.textContent = '지문을 입력해주세요.';
+    errBox.classList.add('visible');
+    return;
+  }
+  if (types.length === 0) {
+    errBox.textContent = '문제 유형을 하나 이상 선택해주세요.';
+    errBox.classList.add('visible');
+    return;
+  }
+
+  const prompt = `아래 영어 지문으로 변형문제를 만들어줘. 수능/내신 실제 시험 형식으로, 각 유형별로 1문제씩 생성해줘.
+
+생성할 유형: ${types.join(', ')}
+
+[지문]
+${passage}
+
+각 문제마다:
+- 한국어 지시문 포함
+- 선택지는 ①②③④⑤ 형식
+- 문제 아래에 정답 및 해설 포함`;
+
+  sendPrompt(prompt);
+}
+</script>
